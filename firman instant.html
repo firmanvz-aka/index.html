@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Firman Instant — Berbagi File Secepat Kilat (1×24 Jam)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='26' fill='%2305060a'/%3E%3Cpath d='M32 30 C16 52 21 86 55 96 M88 30 C104 52 99 86 65 96' fill='none' stroke='%23e2e8f0' stroke-width='4' stroke-linecap='round'/%3E%3Cpolygon points='60,88 67,94 60,101 53,94' fill='%23ffffff'/%3E%3Ctext x='60' y='73' text-anchor='middle' font-family='Georgia, serif' font-style='italic' font-weight='bold' font-size='54' fill='%23f8fafc'%3EF%3C/text%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter, Playfair Display (untuk monogram), & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- QRious untuk QR Code tajam & instan -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+
+  <!-- Supabase JS SDK v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #06080d;
+      background-image: 
+        radial-gradient(circle at 18% 0%, rgba(0, 245, 212, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 5%, rgba(199, 125, 255, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(0, 245, 212, 0.04) 0%, transparent 50%);
+    }
+
+    /* Efek Neon Glow untuk Bingkai Header */
+    .neon-frame-svg {
+      filter: drop-shadow(0 0 6px rgba(0, 245, 212, 0.65)) drop-shadow(0 0 12px rgba(199, 125, 255, 0.45));
+    }
+
+    /* Gradasi Teks FIRMAN */
+    .text-firman-gradient {
+      background: linear-gradient(135deg, #a5f3fc 0%, #22d3ee 45%, #00f5d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 18px rgba(0, 245, 212, 0.35));
+    }
+
+    /* Gradasi Teks Headline "secepat kilat," */
+    .text-kilat-gradient {
+      background: linear-gradient(90deg, #38bdf8 0%, #22d3ee 50%, #00f5d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Dropzone Neon Cyan */
+    .neon-dropzone {
+      background: linear-gradient(180deg, rgba(13, 33, 39, 0.55) 0%, rgba(10, 18, 26, 0.75) 100%);
+      border: 1.5px dashed rgba(34, 211, 238, 0.45);
+      box-shadow: inset 0 0 24px rgba(0, 245, 212, 0.04);
+      transition: all 0.22s ease;
+    }
+    .neon-dropzone:hover,
+    .neon-dropzone.drag-active {
+      border-color: #00f5d4;
+      background: linear-gradient(180deg, rgba(16, 48, 56, 0.7) 0%, rgba(12, 24, 34, 0.85) 100%);
+      box-shadow: 0 0 25px rgba(0, 245, 212, 0.16), inset 0 0 28px rgba(0, 245, 212, 0.09);
+      transform: translateY(-1px);
+    }
+
+    /* Kartu Kaca Gelap */
+    .glass-card {
+      background: rgba(13, 17, 26, 0.88);
+      border: 1px solid rgba(51, 65, 85, 0.55);
+      backdrop-filter: blur(12px);
+    }
+
+    .glass-card-cyan {
+      background: linear-gradient(180deg, rgba(13, 27, 34, 0.88) 0%, rgba(11, 16, 24, 0.92) 100%);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+    }
+
+    /* Scrollbar rapi */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #06080d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col font-sans selection:bg-cyan-400 selection:text-slate-950 antialiased">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- =========================================================
+       MODAL 1: PENGATURAN CLOUD (SUPABASE URL & ANON KEY)
+       ========================================================= -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4 overflow-y-auto">
+    <div class="bg-[#0d111a] border border-cyan-500/30 rounded-3xl max-w-lg w-full p-6 shadow-2xl shadow-cyan-500/10 my-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-cyan-400">
+            <i data-lucide="cloud-cog" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-white">Pengaturan Cloud Supabase</h3>
+            <p class="text-xs text-slate-400">Aktifkan transfer lintas perangkat (HP ↔ Komputer)</p>
+          </div>
+        </div>
+        <button id="close-settings-btn" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="supabase-settings-form" class="space-y-4 pt-5">
+        <div>
+          <label for="input-sb-url" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            Supabase Project URL
+          </label>
+          <input id="input-sb-url" type="url" placeholder="https://xyzcompany.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 font-mono text-xs sm:text-sm text-white placeholder-slate-600 outline-none" />
+        </div>
+
+        <div>
+          <label for="input-sb-key" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+            Supabase Anon Public Key
+          </label>
+          <textarea id="input-sb-key" rows="3" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 font-mono text-xs text-white placeholder-slate-600 outline-none resize-none"></textarea>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800 flex items-start gap-2.5 text-xs text-slate-400">
+          <i data-lucide="info" class="w-4 h-4 text-cyan-400 shrink-0 mt-0.5"></i>
+          <p>
+            Kredensial disimpan di <code class="text-slate-300">localStorage</code> browser Anda. Jika kosong, aplikasi tetap berjalan lancar menggunakan <span class="text-amber-400 font-medium">Mode Lokal (IndexedDB)</span>.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button type="button" id="btn-open-guide-from-settings" class="text-xs font-semibold text-cyan-400 hover:text-cyan-300 underline underline-offset-4 flex items-center gap-1">
+            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+            <span>Lihat Panduan SQL</span>
+          </button>
+
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" id="btn-reset-sb" class="px-3.5 py-2 rounded-xl text-xs font-medium text-rose-400 hover:bg-rose-950/50 border border-transparent hover:border-rose-900 transition-colors">
+              Reset
+            </button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 hover:from-cyan-300 hover:to-teal-300 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-cyan-500/20 transition-all">
+              Simpan & Hubungkan
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: PANDUAN SETUP SUPABASE (3 LANGKAH + CRON 24 JAM)
+       ========================================================= -->
+  <div id="guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4 overflow-y-auto">
+    <div class="bg-[#0d111a] border border-purple-500/30 rounded-3xl max-w-2xl w-full p-6 shadow-2xl my-auto max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="p-2 rounded-xl bg-purple-500/10 border border-purple-500/25 text-purple-400">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-white">Panduan Setup Supabase (Gratis Tanpa Kartu Kredit)</h3>
+            <p class="text-xs text-slate-400">3 langkah agar HP dan Komputer bisa langsung saling kirim file</p>
+          </div>
+        </div>
+        <button id="close-guide-btn" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 py-5 overflow-y-auto pr-1 text-sm text-slate-300">
+        <!-- Langkah 1 -->
+        <div class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-2">
+          <div class="flex items-center gap-2 font-bold text-white">
+            <span class="w-6 h-6 rounded-full bg-cyan-400 text-slate-950 text-xs font-extrabold flex items-center justify-center">1</span>
+            <span>Buat Bucket Publik <code class="text-cyan-400 font-mono">firman-instant</code></span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed pl-8">
+            Buka <a href="https://supabase.com" target="_blank" rel="noopener" class="text-cyan-400 underline">supabase.com</a> → buat project baru → masuk ke menu <strong class="text-slate-200">Storage</strong> → klik <strong class="text-slate-200">New bucket</strong> → beri nama <code class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-mono">firman-instant</code> dan aktifkan <strong class="text-slate-200">Public bucket</strong>.
+          </p>
+        </div>
+
+        <!-- Langkah 2 -->
+        <div class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 font-bold text-white">
+              <span class="w-6 h-6 rounded-full bg-cyan-400 text-slate-950 text-xs font-extrabold flex items-center justify-center">2</span>
+              <span>Jalankan Query SQL Tabel & Auto-Delete 24 Jam</span>
+            </div>
+            <button id="btn-copy-sql" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-400 flex items-center gap-1 transition-colors">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Salin SQL</span>
+            </button>
+          </div>
+          <p class="text-xs text-slate-400 pl-8">
+            Buka menu <strong class="text-slate-200">SQL Editor</strong> di Supabase, tempel & klik <strong class="text-slate-200">Run</strong>:
+          </p>
+          <pre id="supabase-sql-snippet" class="ml-8 p-3 rounded-xl bg-slate-900 border border-slate-800 font-mono text-[11px] text-cyan-300 overflow-x-auto leading-relaxed">-- 1. Tabel sesi berbagi 1x24 jam
+CREATE TABLE IF NOT EXISTS public.sessions (
+  id TEXT PRIMARY KEY,
+  files JSONB NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  expires_at TIMESTAMPTZ NOT NULL
+);
+
+-- 2. Izinkan akses publik baca/tulis/hapus sesi
+ALTER TABLE public.sessions ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Akses publik sessions" ON public.sessions
+  FOR ALL USING (true) WITH CHECK (true);
+
+-- 3. Izinkan upload, baca & hapus file di bucket firman-instant
+CREATE POLICY "Akses publik storage firman-instant" ON storage.objects
+  FOR ALL USING (bucket_id = 'firman-instant')
+  WITH CHECK (bucket_id = 'firman-instant');
+
+-- 4. Jadwal otomatis hapus sesi kadaluarsa setiap jam (opsional)
+SELECT cron.schedule(
+  'hapus-sesi-firman-instant-24jam',
+  '0 * * * *',
+  $$DELETE FROM public.sessions WHERE expires_at < NOW();$$
+);</pre>
+        </div>
+
+        <!-- Langkah 3 -->
+        <div class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-2">
+          <div class="flex items-center gap-2 font-bold text-white">
+            <span class="w-6 h-6 rounded-full bg-cyan-400 text-slate-950 text-xs font-extrabold flex items-center justify-center">3</span>
+            <span>Tempel Project URL & Anon Key</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed pl-8">
+            Buka <strong class="text-slate-200">Project Settings → API</strong>, salin <strong class="text-slate-200">Project URL</strong> dan <strong class="text-slate-200">anon public key</strong>, lalu masukkan di tombol <strong class="text-cyan-400">Pengaturan Cloud</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800 flex justify-end shrink-0">
+        <button id="btn-guide-to-settings" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 hover:from-cyan-300 hover:to-teal-300 text-slate-950 font-bold text-xs sm:text-sm transition-all">
+          Isi Kredensial Sekarang →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: KONFIRMASI HAPUS PERMANEN
+       ========================================================= -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+    <div class="bg-[#0d111a] border border-rose-500/30 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center gap-3 text-rose-500 mb-3">
+        <div class="p-2.5 bg-rose-500/10 border border-rose-500/25 rounded-xl">
+          <i data-lucide="flame" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-lg font-bold text-white">Hapus File Sekarang?</h3>
+      </div>
+      <p class="text-sm text-slate-400 leading-relaxed mb-6">
+        Semua file dalam sesi ini akan segera dimusnahkan dari penyimpanan dan tautan/QR tidak lagi dapat diakses dari perangkat mana pun.
+      </p>
+      <div class="flex items-center justify-end gap-3">
+        <button id="modal-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 transition-colors">
+          Batal
+        </button>
+        <button id="modal-confirm-btn" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/25 transition-all flex items-center gap-2">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span>Ya, Hapus Sekarang</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TOP UTILITY BAR (PENGATURAN CLOUD & PANDUAN SQL)
+       ========================================================= -->
+  <div class="w-full max-w-2xl mx-auto px-4 pt-3 flex items-center justify-between gap-2 z-20">
+    <div class="flex items-center gap-2">
+      <span id="connection-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/30">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+        <span>Mode Lokal</span>
+      </span>
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      <button id="btn-open-guide" class="px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-cyan-300 text-[11px] sm:text-xs font-medium transition-colors flex items-center gap-1.5">
+        <i data-lucide="database" class="w-3.5 h-3.5 text-purple-400"></i>
+        <span>Panduan SQL</span>
+      </button>
+      <button id="btn-open-settings" class="px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-cyan-500/30 hover:border-cyan-400 text-cyan-300 text-[11px] sm:text-xs font-semibold transition-all flex items-center gap-1.5">
+        <i data-lucide="cloud" class="w-3.5 h-3.5 text-cyan-400"></i>
+        <span>Pengaturan Cloud</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       HEADER NEON GEOMETRIS & LOGO EMBLEM FIRMAN INSTANT
+       ========================================================= -->
+  <header class="w-full max-w-2xl mx-auto px-3 sm:px-4 pt-2 pb-2">
+    <div class="relative pt-7 pb-5 px-4 sm:px-8">
+      
+      <!-- Bingkai Garis Neon Geometris (Cyan #00f5d4 ke Ungu Magenta #c77dff) Persis Seperti Mockup -->
+      <svg class="absolute inset-0 w-full h-full pointer-events-none neon-frame-svg" viewBox="0 0 600 185" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="neonCyanMagenta" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#00f5d4" />
+            <stop offset="50%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#c77dff" />
+          </linearGradient>
+          <linearGradient id="neonMagentaCyan" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#c77dff" />
+            <stop offset="55%" stop-color="#00f5d4" />
+            <stop offset="100%" stop-color="#38bdf8" />
+          </linearGradient>
+        </defs>
+
+        <!-- Sudut Kiri Atas: Garis Cyan Utama + Kotak & Segitiga Ungu-Cyan Bertumpuk -->
+        <path d="M 18 145 L 18 16 L 565 16" stroke="url(#neonCyanMagenta)" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M 6 32 L 74 32 L 74 88 L 32 88 L 32 48" stroke="url(#neonMagentaCyan)" stroke-width="2" stroke-linejoin="round" />
+        <polygon points="32,88 64,54 64,88" stroke="#00f5d4" stroke-width="1.8" fill="rgba(0, 245, 212, 0.05)" />
+
+        <!-- Sudut Kanan Atas: Garis Ungu-Cyan Bertumpuk & Segitiga Geometris -->
+        <path d="M 485 6 L 582 6 L 582 145" stroke="url(#neonMagentaCyan)" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M 518 6 L 518 58 L 594 58" stroke="#c77dff" stroke-width="2" stroke-linecap="round" />
+        <polygon points="532,58 574,22 574,58" stroke="#00f5d4" stroke-width="1.8" fill="rgba(0, 245, 212, 0.06)" />
+
+        <!-- Aksen Garis Bawah Kiri & Kanan Halus -->
+        <path d="M 18 145 L 48 145" stroke="#c77dff" stroke-width="2" stroke-linecap="round" />
+        <path d="M 552 145 L 582 145" stroke="#00f5d4" stroke-width="2" stroke-linecap="round" />
+      </svg>
+
+      <!-- Konten Logo + Judul FIRMAN INSTANT -->
+      <div class="relative z-10 flex flex-col items-center">
+        <a href="?" class="flex items-center justify-center gap-3.5 sm:gap-5 group">
+          
+          <!-- Emblem Monogram 'F' Perak + Daun Laurel + Berlian + XXIIMCMLXXXIX -->
+          <div class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+            <svg viewBox="0 0 180 175" class="w-full h-full drop-shadow-[0_0_10px_rgba(255,255,255,0.22)]" xmlns="http://www.w3.org/2000/svg" aria-label="Emblem Firman Instant">
+              <defs>
+                <linearGradient id="chromeSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="30%" stop-color="#cbd5e1" />
+                  <stop offset="55%" stop-color="#f8fafc" />
+                  <stop offset="80%" stop-color="#94a3b8" />
+                  <stop offset="100%" stop-color="#e2e8f0" />
+                </linearGradient>
+                <linearGradient id="leafMetallic" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f8fafc" />
+                  <stop offset="45%" stop-color="#94a3b8" />
+                  <stop offset="75%" stop-color="#e2e8f0" />
+                  <stop offset="100%" stop-color="#64748b" />
+                </linearGradient>
+              </defs>
+
+              <!-- Cabang Laurel Kiri -->
+              <path d="M 52 24 C 24 54 30 108 82 126" fill="none" stroke="url(#leafMetallic)" stroke-width="2.5" stroke-linecap="round" />
+              <!-- Daun Kiri Luar & Dalam -->
+              <ellipse cx="48" cy="24" rx="4.2" ry="9" transform="rotate(-22 48 24)" fill="url(#leafMetallic)" />
+              <ellipse cx="37" cy="39" rx="4.6" ry="10" transform="rotate(-38 37 39)" fill="url(#leafMetallic)" />
+              <ellipse cx="48" cy="43" rx="4" ry="8.5" transform="rotate(22 48 43)" fill="url(#leafMetallic)" />
+              <ellipse cx="31" cy="57" rx="4.8" ry="10.5" transform="rotate(-52 31 57)" fill="url(#leafMetallic)" />
+              <ellipse cx="44" cy="61" rx="4" ry="8.5" transform="rotate(14 44 61)" fill="url(#leafMetallic)" />
+              <ellipse cx="30" cy="77" rx="4.8" ry="10.5" transform="rotate(-66 30 77)" fill="url(#leafMetallic)" />
+              <ellipse cx="44" cy="79" rx="4" ry="8.5" transform="rotate(4 44 79)" fill="url(#leafMetallic)" />
+              <ellipse cx="35" cy="96" rx="4.8" ry="10.5" transform="rotate(-80 35 96)" fill="url(#leafMetallic)" />
+              <ellipse cx="49" cy="96" rx="4" ry="8.5" transform="rotate(-12 49 96)" fill="url(#leafMetallic)" />
+              <ellipse cx="46" cy="113" rx="4.6" ry="10" transform="rotate(-95 46 113)" fill="url(#leafMetallic)" />
+              <ellipse cx="60" cy="110" rx="4" ry="8.5" transform="rotate(-28 60 110)" fill="url(#leafMetallic)" />
+              <ellipse cx="64" cy="124" rx="4.5" ry="9.5" transform="rotate(-110 64 124)" fill="url(#leafMetallic)" />
+              <!-- Buah Beri Kecil Kiri -->
+              <circle cx="42" cy="51" r="2.1" fill="#f8fafc" />
+              <circle cx="38" cy="69" r="2.1" fill="#f8fafc" />
+              <circle cx="41" cy="88" r="2.1" fill="#f8fafc" />
+              <circle cx="52" cy="105" r="2.1" fill="#f8fafc" />
+
+              <!-- Cabang Laurel Kanan -->
+              <path d="M 128 24 C 156 54 150 108 98 126" fill="none" stroke="url(#leafMetallic)" stroke-width="2.5" stroke-linecap="round" />
+              <!-- Daun Kanan Luar & Dalam -->
+              <ellipse cx="132" cy="24" rx="4.2" ry="9" transform="rotate(22 132 24)" fill="url(#leafMetallic)" />
+              <ellipse cx="143" cy="39" rx="4.6" ry="10" transform="rotate(38 143 39)" fill="url(#leafMetallic)" />
+              <ellipse cx="132" cy="43" rx="4" ry="8.5" transform="rotate(-22 132 43)" fill="url(#leafMetallic)" />
+              <ellipse cx="149" cy="57" rx="4.8" ry="10.5" transform="rotate(52 149 57)" fill="url(#leafMetallic)" />
+              <ellipse cx="136" cy="61" rx="4" ry="8.5" transform="rotate(-14 136 61)" fill="url(#leafMetallic)" />
+              <ellipse cx="150" cy="77" rx="4.8" ry="10.5" transform="rotate(66 150 77)" fill="url(#leafMetallic)" />
+              <ellipse cx="136" cy="79" rx="4" ry="8.5" transform="rotate(-4 136 79)" fill="url(#leafMetallic)" />
+              <ellipse cx="145" cy="96" rx="4.8" ry="10.5" transform="rotate(80 145 96)" fill="url(#leafMetallic)" />
+              <ellipse cx="131" cy="96" rx="4" ry="8.5" transform="rotate(12 131 96)" fill="url(#leafMetallic)" />
+              <ellipse cx="134" cy="113" rx="4.6" ry="10" transform="rotate(95 134 113)" fill="url(#leafMetallic)" />
+              <ellipse cx="120" cy="110" rx="4" ry="8.5" transform="rotate(28 120 110)" fill="url(#leafMetallic)" />
+              <ellipse cx="116" cy="124" rx="4.5" ry="9.5" transform="rotate(110 116 124)" fill="url(#leafMetallic)" />
+              <!-- Buah Beri Kecil Kanan -->
+              <circle cx="138" cy="51" r="2.1" fill="#f8fafc" />
+              <circle cx="142" cy="69" r="2.1" fill="#f8fafc" />
+              <circle cx="139" cy="88" r="2.1" fill="#f8fafc" />
+              <circle cx="128" cy="105" r="2.1" fill="#f8fafc" />
+
+              <!-- Berlian di Pangkal Bawah Daun -->
+              <polygon points="81,114 99,114 104,120 90,133 76,120" fill="url(#chromeSilver)" stroke="#ffffff" stroke-width="1" />
+              <line x1="76" y1="120" x2="104" y2="120" stroke="#64748b" stroke-width="1" />
+              <polyline points="81,114 85,120 90,133 95,120 99,114" fill="none" stroke="#94a3b8" stroke-width="0.9" />
+
+              <!-- Monogram Kaligrafi 'F' Perak di Tengah -->
+              <text x="90" y="96" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="700" font-size="76" fill="url(#chromeSilver)">F</text>
+
+              <!-- Teks Angka Romawi XXIIMCMLXXXIX di Bawah -->
+              <text x="90" y="155" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="800" font-size="11.5" letter-spacing="1.4" fill="#f8fafc">XXIIMCMLXXXIX</text>
+            </svg>
+          </div>
+
+          <!-- Teks Judul FIRMAN INSTANT + Lencana 1×24 JAM -->
+          <div class="text-left">
+            <div class="text-3xl sm:text-5xl font-black tracking-tight leading-none text-firman-gradient">
+              FIRMAN
+            </div>
+            <div class="flex items-center gap-2 mt-1">
+              <span class="text-lg sm:text-2xl font-bold tracking-[0.14em] text-white leading-none">
+                INSTANT
+              </span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-800/90 border border-cyan-400/35 text-[10px] sm:text-[11px] font-mono font-bold text-cyan-300 tracking-wide">
+                1×24 JAM
+              </span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Pill Badge Enkripsi End-to-End • Hapus Otomatis 1×24 Jam -->
+        <div class="mt-3.5 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-900/90 border border-slate-700/80 shadow-inner text-[11px] sm:text-xs font-medium text-slate-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_#00f5d4]"></span>
+          <span>Enkripsi End-to-End • Hapus Otomatis 1×24 Jam</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN CONTENT
+       ========================================================= -->
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 pb-10 space-y-5">
+
+    <!-- Hero Headline -->
+    <div id="hero-headline-block" class="text-center space-y-2 pt-1">
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-snug">
+        Kirim file <span class="text-kilat-gradient">secepat kilat,</span><br />
+        hilang tanpa jejak.
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto leading-relaxed">
+        Seret &amp; lepas atau pilih file dari perangkat.<br class="sm:hidden" /> Otomatis terhapus dalam 24 jam.
+      </p>
+    </div>
+
+    <!-- Tab Switcher Pill: Pengirim vs Pratinjau Penerima -->
+    <div id="mode-tabs-container" class="p-1 rounded-2xl bg-[#0d111a] border border-slate-800/90 grid grid-cols-2 gap-1 shadow-inner">
+      <button id="tab-sender-btn" type="button" class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all bg-[#14333b] text-cyan-300 border border-cyan-500/30 shadow-sm">
+        Pengirim
+      </button>
+      <button id="tab-receiver-btn" type="button" class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-slate-200 border border-transparent">
+        Pratinjau Penerima
+      </button>
+    </div>
+
+    <!-- =========================================================
+         PANEL 1: TAMPILAN PENGIRIM (UPLOAD, DAFTAR FILE, LINK & QR)
+         ========================================================= -->
+    <section id="panel-sender" class="space-y-4">
+
+      <!-- Input File Tersembunyi (100% Kompatibel di Android, iOS & Desktop) -->
+      <input type="file" id="fileInput" multiple class="sr-only" />
+
+      <!-- Kotak Dropzone Neon Cyan -->
+      <label for="fileInput" id="dropzone" class="neon-dropzone block cursor-pointer rounded-3xl p-7 sm:p-9 text-center select-none">
+        <div class="flex flex-col items-center justify-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-400/30 flex items-center justify-center text-cyan-400 shadow-[0_0_15px_rgba(0,245,212,0.15)]">
+            <i data-lucide="upload" class="w-6 h-6"></i>
+          </div>
+          <div class="space-y-1">
+            <p class="text-sm sm:text-base font-bold text-white">
+              Pilih file dari perangkat / Seret file ke sini
+            </p>
+            <p class="text-xs text-slate-400">
+              Mendukung Dokumen, Gambar, Video, ZIP, Audio
+            </p>
+          </div>
+        </div>
+      </label>
+
+      <!-- Kartu Daftar File Terunggah & Progress Bar -->
+      <div id="uploaded-files-card" class="hidden glass-card rounded-3xl p-4 sm:p-5 space-y-3.5 shadow-xl">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i data-lucide="file-check-2" class="w-4 h-4 text-cyan-400"></i>
+            <h2 class="text-sm sm:text-base font-bold text-white">
+              File Terunggah <span id="uploaded-count-label" class="text-slate-400 font-semibold">(0 file)</span>
+            </h2>
+          </div>
+          <span id="uploaded-total-size" class="text-xs font-mono text-cyan-300">0 B</span>
+        </div>
+
+        <ul id="sender-file-list" class="space-y-2.5">
+          <!-- Item file dengan ikon berwarna, progress bar cyan, & tombol hapus (×) -->
+        </ul>
+      </div>
+
+      <!-- Kartu Tautan Berbagi Siap! & QR Code -->
+      <div id="share-link-card" class="hidden glass-card-cyan rounded-3xl p-4 sm:p-5 shadow-xl">
+        <div class="flex items-center justify-between gap-4">
+          <!-- Kiri: Tautan & Tombol Salin/Bagikan -->
+          <div class="flex-1 min-w-0 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <i data-lucide="link-2" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+              <h3 class="text-sm sm:text-base font-bold text-white">Tautan Berbagi Siap!</h3>
+            </div>
+            <p class="text-xs text-slate-400">
+              Bagikan tautan atau pindai QR dari perangkat tujuan:
+            </p>
+
+            <!-- Bar Input Tautan + Tombol Salin Tautan -->
+            <div class="flex flex-col sm:flex-row items-stretch gap-2">
+              <input id="share-url-input" type="text" readonly class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-[#070a10] border border-slate-700/80 font-mono text-xs text-cyan-300 focus:outline-none focus:border-cyan-400" />
+              <button id="copy-link-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-white font-semibold text-xs transition-all flex items-center justify-center gap-1.5 shrink-0">
+                <i data-lucide="copy" class="w-3.5 h-3.5 text-cyan-400"></i>
+                <span>Salin Tautan</span>
+              </button>
+            </div>
+
+            <!-- Info Bawah + Tombol Bagikan Native -->
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <span class="text-[11px] text-slate-400 flex items-center gap-1.5">
+                <i data-lucide="scan-line" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
+                <span>Transfer HP ↔ Komputer</span>
+              </span>
+              <button id="btn-web-share" type="button" class="text-xs font-semibold text-cyan-400 hover:text-cyan-300 flex items-center gap-1">
+                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                <span>Bagikan</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Kanan: QR Code Asli -->
+          <div class="flex flex-col items-center shrink-0">
+            <div class="p-2 bg-white rounded-2xl shadow-lg shadow-cyan-500/10">
+              <canvas id="qr-canvas" class="block"></canvas>
+            </div>
+            <span class="text-[10px] text-slate-400 text-center leading-tight mt-1.5 max-w-[104px]">
+              Pindai QR dari Laptop/HP lain
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bar Hitung Mundur 1×24 Jam & Tombol Hapus Sekarang -->
+      <div id="countdown-destroy-bar" class="hidden rounded-2xl bg-[#180d12] border border-rose-500/35 p-3.5 sm:px-4 sm:py-3 shadow-lg">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex-1 min-w-0 space-y-2">
+            <div class="flex items-center gap-2 text-xs sm:text-sm">
+              <i data-lucide="timer" class="w-4 h-4 text-rose-400 shrink-0"></i>
+              <span class="text-slate-300 font-medium truncate">
+                Hapus Otomatis dalam: <strong id="sender-countdown" class="font-mono text-white tracking-wide">23:59:59</strong>
+              </span>
+            </div>
+            <!-- Progress Bar Sisa Waktu -->
+            <div class="w-full h-1.5 bg-slate-800/90 rounded-full overflow-hidden">
+              <div id="expiry-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-teal-400 rounded-full transition-all duration-1000" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <button id="btn-destroy-now" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600 border border-rose-500/40 text-rose-300 hover:text-white font-bold text-xs transition-all flex items-center gap-1.5 shrink-0">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Hapus Sekarang</span>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================
+         PANEL 2: TAMPILAN PENERIMA (PRATINJAU ATAU BUKA LINK ?s=...)
+         ========================================================= -->
+    <section id="panel-receiver" class="hidden space-y-4">
+      
+      <!-- Loading State -->
+      <div id="rx-loading" class="hidden glass-card rounded-3xl p-10 text-center space-y-3">
+        <i data-lucide="loader-2" class="w-8 h-8 text-cyan-400 animate-spin mx-auto"></i>
+        <p class="text-xs sm:text-sm text-slate-300 font-medium">Memuat sesi file...</p>
+      </div>
+
+      <!-- Kosong / Kadaluarsa State -->
+      <div id="rx-empty-or-expired" class="glass-card rounded-3xl p-8 sm:p-10 text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-slate-900 border border-slate-800 text-cyan-400 mx-auto flex items-center justify-center">
+          <i data-lucide="inbox" class="w-7 h-7"></i>
+        </div>
+        <div class="max-w-sm mx-auto space-y-1.5">
+          <h3 id="rx-empty-title" class="text-base sm:text-lg font-bold text-white">Belum Ada File yang Dibagikan</h3>
+          <p id="rx-empty-desc" class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            Unggah file di tab <strong>Pengirim</strong> terlebih dahulu untuk melihat pratinjau halaman unduhan penerima di sini.
+          </p>
+        </div>
+        <div class="pt-1">
+          <button id="btn-back-to-sender" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-cyan-500/20">
+            Unggah File Sekarang
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Receiver Download Card -->
+      <div id="rx-active-card" class="hidden glass-card-cyan rounded-3xl p-5 sm:p-6 space-y-5 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-[11px] font-semibold mb-1.5">
+              <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>
+              <span>Siap Diunduh</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">
+              Anda menerima <span id="rx-file-count" class="text-cyan-400">0 file</span>
+            </h2>
+            <p class="text-xs text-slate-400 font-mono mt-0.5">
+              Total: <span id="rx-total-size" class="text-slate-200">0 B</span> • ID: <span id="rx-session-id">---</span>
+            </p>
+          </div>
+
+          <div class="px-3.5 py-2.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 sm:text-right">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-rose-400">Hangus Dalam</div>
+            <div id="receiver-countdown" class="font-mono font-extrabold text-base sm:text-lg text-rose-300">23:59:59</div>
+          </div>
+        </div>
+
+        <ul id="receiver-file-list" class="space-y-2.5">
+          <!-- Item file penerima dirender di sini -->
+        </ul>
+
+        <div class="pt-3 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <a href="?" id="rx-send-new-link" class="text-xs font-semibold text-slate-400 hover:text-cyan-300 flex items-center gap-1.5">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>Kirim file baru</span>
+          </a>
+
+          <button id="btn-rx-download-all" type="button" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 hover:from-cyan-300 hover:to-teal-300 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-2 transition-all">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Unduh Semua File</span>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="py-5 text-center text-xs text-slate-500 border-t border-slate-900/80 mt-auto">
+    <p>Firman Instant • Berbagi file sementara tanpa login</p>
+  </footer>
+
+  <!-- =========================================================
+       JAVASCRIPT: SUPABASE STORAGE + INDEXEDDB FALLBACK + QR + TIMER
+       ========================================================= -->
+  <script>
+    /**
+     * =========================================================================
+     * KONFIGURASI SUPABASE (BISA DIISI LANGSUNG DI SINI ATAU LEWAT TOMBOL CLOUD)
+     * =========================================================================
+     */
+    const SUPABASE_URL = "";       // Contoh: "https://abcdefghijklm.supabase.co"
+    const SUPABASE_ANON_KEY = "";  // Contoh: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+    const BUCKET_NAME = "firman-instant";
+    const EXPIRY_MS = 24 * 60 * 60 * 1000; // 1x24 Jam
+
+    // State Aplikasi
+    let supabaseClient = null;
+    let isCloudConnected = false;
+    let currentSession = null; // { id, files: [{ name, size, type, path, url, localBlob, progress }], created_at, expires_at }
+    let countdownInterval = null;
+    let isExternalReceiverMode = false;
+
+    // IndexedDB Lokal Fallback
+    const LOCAL_DB_NAME = "FirmanInstantDB_v2";
+    let localDb = null;
+
+    // --- 1. INISIALISASI SUPABASE ---
+    function getCredentials() {
+      const savedUrl = localStorage.getItem("fi_supabase_url") || "";
+      const savedKey = localStorage.getItem("fi_supabase_key") || "";
+      return {
+        url: (SUPABASE_URL || savedUrl).trim(),
+        key: (SUPABASE_ANON_KEY || savedKey).trim()
+      };
+    }
+
+    function initSupabase() {
+      const { url, key } = getCredentials();
+      const badge = document.getElementById("connection-badge");
+
+      if (url && key && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(url, key);
+          isCloudConnected = true;
+          badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/35";
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_#00f5d4]"></span><span>Online Cloud</span>`;
+          return true;
+        } catch (err) {
+          console.error("Supabase init error:", err);
+        }
+      }
+
+      supabaseClient = null;
+      isCloudConnected = false;
+      badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/30";
+      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span><span>Mode Lokal</span>`;
+      return false;
+    }
+
+    // --- 2. INDEXEDDB FALLBACK ---
+    function initLocalDB() {
+      return new Promise((resolve) => {
+        const req = indexedDB.open(LOCAL_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("sessions")) {
+            db.createObjectStore("sessions", { keyPath: "id" });
+          }
+        };
+        req.onsuccess = (e) => {
+          localDb = e.target.result;
+          resolve(localDb);
+        };
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function saveLocalSession(sessionData) {
+      if (!localDb) await initLocalDB();
+      return new Promise((resolve) => {
+        const tx = localDb.transaction(["sessions"], "readwrite");
+        tx.objectStore("sessions").put(sessionData);
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    async function getLocalSession(sessionId) {
+      if (!localDb) await initLocalDB();
+      return new Promise((resolve) => {
+        const tx = localDb.transaction(["sessions"], "readonly");
+        const req = tx.objectStore("sessions").get(sessionId);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function deleteLocalSession(sessionId) {
+      if (!localDb) await initLocalDB();
+      return new Promise((resolve) => {
+        const tx = localDb.transaction(["sessions"], "readwrite");
+        tx.objectStore("sessions").delete(sessionId);
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    // --- 3. HELPER & UTILITAS ---
+    function generateSessionId(len = 6) {
+      const chars = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for (let i = 0; i < len; i++) {
+        out += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return out;
+    }
+
+    function sanitizeFileName(name) {
+      return name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes === 0) return "0 B";
+      const k = 1024;
+      const units = ["B", "KB", "MB", "GB"];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + units[i];
+    }
+
+    function formatCountdown(ms) {
+      if (ms <= 0) return "00:00:00";
+      const totalSec = Math.floor(ms / 1000);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      return [h, m, s].map((n) => String(n).padStart(2, "0")).join(":");
+    }
+
+    function getShareLink(sessionId) {
+      return `${window.location.origin}${window.location.pathname}?s=${sessionId}`;
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Ikon File Berwarna Sesuai Mockup (Merah Dokumen/PDF, Biru Gambar, Kuning ZIP, dll.)
+    function getFileBadgeStyle(type, name) {
+      const ext = (name.split(".").pop() || "").toLowerCase();
+      if ((type && type.startsWith("image/")) || ["jpg", "jpeg", "png", "gif", "webp", "svg"].includes(ext)) {
+        return { icon: "image", colorClass: "text-sky-400 bg-sky-500/10 border-sky-500/25" };
+      }
+      if (["zip", "rar", "7z", "tar", "gz"].includes(ext)) {
+        return { icon: "file-archive", colorClass: "text-amber-400 bg-amber-500/10 border-amber-500/25" };
+      }
+      if (["pdf", "doc", "docx", "txt", "xls", "xlsx", "ppt", "pptx"].includes(ext)) {
+        return { icon: "file-text", colorClass: "text-rose-400 bg-rose-500/10 border-rose-500/25" };
+      }
+      if ((type && type.startsWith("video/")) || ["mp4", "mkv", "mov", "webm"].includes(ext)) {
+        return { icon: "video", colorClass: "text-purple-400 bg-purple-500/10 border-purple-500/25" };
+      }
+      if ((type && type.startsWith("audio/")) || ["mp3", "wav", "ogg", "m4a"].includes(ext)) {
+        return { icon: "music", colorClass: "text-emerald-400 bg-emerald-500/10 border-emerald-500/25" };
+      }
+      return { icon: "file", colorClass: "text-cyan-400 bg-cyan-500/10 border-cyan-500/25" };
+    }
+
+    function showToast(msg, type = "success") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const styles = {
+        success: "bg-[#0d141d] border-cyan-400/40 text-white",
+        warning: "bg-amber-950/95 border-amber-500/40 text-amber-200",
+        danger: "bg-rose-950/95 border-rose-500/40 text-rose-200"
+      };
+      const icons = {
+        success: "check-circle-2",
+        warning: "alert-triangle",
+        danger: "flame"
+      };
+      el.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-medium transition-all duration-300 translate-y-3 opacity-0 ${styles[type] || styles.success}`;
+      el.innerHTML = `<i data-lucide="${icons[type]}" class="w-4 h-4 shrink-0 text-cyan-400"></i><span class="flex-1">${escapeHTML(msg)}</span>`;
+      container.appendChild(el);
+      lucide.createIcons({ root: el });
+      requestAnimationFrame(() => el.classList.remove("translate-y-3", "opacity-0"));
+      setTimeout(() => {
+        el.classList.add("translate-y-2", "opacity-0");
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    // --- 4. SWITCH TAB PENGIRIM vs PRATINJAU PENERIMA ---
+    function switchModeTab(tabName) {
+      const senderBtn = document.getElementById("tab-sender-btn");
+      const receiverBtn = document.getElementById("tab-receiver-btn");
+      const panelSender = document.getElementById("panel-sender");
+      const panelReceiver = document.getElementById("panel-receiver");
+
+      if (tabName === "sender") {
+        senderBtn.className = "py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all bg-[#14333b] text-cyan-300 border border-cyan-500/30 shadow-sm";
+        receiverBtn.className = "py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-slate-200 border border-transparent";
+        panelSender.classList.remove("hidden");
+        panelReceiver.classList.add("hidden");
+      } else {
+        receiverBtn.className = "py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all bg-[#14333b] text-cyan-300 border border-cyan-500/30 shadow-sm";
+        senderBtn.className = "py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-slate-200 border border-transparent";
+        panelSender.classList.add("hidden");
+        panelReceiver.classList.remove("hidden");
+        renderReceiverPreviewFromCurrentSession();
+      }
+    }
+
+    // --- 5. PROSES UNGGAH FILE (BEBAS BUG 0 FILE) ---
+    async function handleSelectedFiles(filesArray) {
+      if (!filesArray || filesArray.length === 0) {
+        showToast("Tidak ada file yang dipilih.", "warning");
+        return;
+      }
+
+      const sessionId = currentSession ? currentSession.id : generateSessionId(6);
+      const now = Date.now();
+      const createdAtIso = currentSession ? currentSession.created_at : new Date(now).toISOString();
+      const expiresAtIso = currentSession ? currentSession.expires_at : new Date(now + EXPIRY_MS).toISOString();
+
+      if (!currentSession) {
+        currentSession = {
+          id: sessionId,
+          files: [],
+          created_at: createdAtIso,
+          expires_at: expiresAtIso
+        };
+      }
+
+      // Tambahkan item awal ke UI dengan progress bar aktif
+      const startIndex = currentSession.files.length;
+      filesArray.forEach((file) => {
+        currentSession.files.push({
+          name: file.name,
+          size: file.size,
+          type: file.type || "application/octet-stream",
+          path: "",
+          url: null,
+          localBlob: null,
+          progress: 25
+        });
+      });
+
+      renderSenderUI();
+
+      // Proses upload tiap file satu per satu
+      for (let i = 0; i < filesArray.length; i++) {
+        const file = filesArray[i];
+        const targetIdx = startIndex + i;
+
+        if (!currentSession || !currentSession.files[targetIdx]) continue;
+
+        currentSession.files[targetIdx].progress = 55;
+        renderSenderUI();
+
+        if (isCloudConnected && supabaseClient) {
+          const safeName = sanitizeFileName(file.name);
+          const storagePath = `${sessionId}/${Date.now()}_${i}_${safeName}`;
+
+          const { error: uploadError } = await supabaseClient.storage
+            .from(BUCKET_NAME)
+            .upload(storagePath, file, { cacheControl: "3600", upsert: false });
+
+          if (uploadError) {
+            showToast(`Gagal unggah ${file.name}: ${uploadError.message}`, "danger");
+            currentSession.files.splice(targetIdx, 1);
+            renderSenderUI();
+            continue;
+          }
+
+          const { data: pubData } = supabaseClient.storage
+            .from(BUCKET_NAME)
+            .getPublicUrl(storagePath);
+
+          currentSession.files[targetIdx].path = storagePath;
+          currentSession.files[targetIdx].url = pubData.publicUrl;
+          currentSession.files[targetIdx].progress = 100;
+        } else {
+          // Mode Lokal IndexedDB
+          await new Promise((r) => setTimeout(r, 180));
+          currentSession.files[targetIdx].path = `local_${sessionId}_${Date.now()}_${i}`;
+          currentSession.files[targetIdx].localBlob = file;
+          currentSession.files[targetIdx].progress = 100;
+        }
+
+        renderSenderUI();
+      }
+
+      if (!currentSession || currentSession.files.length === 0) {
+        currentSession = null;
+        renderSenderUI();
+        return;
+      }
+
+      // Simpan sesi ke Database Supabase atau IndexedDB Lokal
+      if (isCloudConnected && supabaseClient) {
+        const cleanFiles = currentSession.files.map(({ localBlob, progress, ...rest }) => rest);
+        const { error: dbErr } = await supabaseClient
+          .from("sessions")
+          .upsert({
+            id: currentSession.id,
+            files: cleanFiles,
+            created_at: currentSession.created_at,
+            expires_at: currentSession.expires_at
+          });
+
+        if (dbErr) {
+          showToast(`Gagal menyimpan sesi ke database: ${dbErr.message}`, "danger");
+          return;
+        }
+      } else {
+        await saveLocalSession(currentSession);
+      }
+
+      renderSenderUI();
+      showToast(`${filesArray.length} file siap dibagikan selama 1×24 jam!`);
+    }
+
+    // --- 6. RENDER UI PENGIRIM ---
+    function renderSenderUI() {
+      const filesCard = document.getElementById("uploaded-files-card");
+      const shareCard = document.getElementById("share-link-card");
+      const countdownBar = document.getElementById("countdown-destroy-bar");
+
+      if (!currentSession || !currentSession.files || currentSession.files.length === 0) {
+        filesCard.classList.add("hidden");
+        shareCard.classList.add("hidden");
+        countdownBar.classList.add("hidden");
+        if (countdownInterval) clearInterval(countdownInterval);
+        return;
+      }
+
+      filesCard.classList.remove("hidden");
+      shareCard.classList.remove("hidden");
+      countdownBar.classList.remove("hidden");
+
+      const files = currentSession.files;
+      document.getElementById("uploaded-count-label").textContent = `(${files.length} file)`;
+
+      const listEl = document.getElementById("sender-file-list");
+      listEl.innerHTML = "";
+      let totalSize = 0;
+
+      files.forEach((f, idx) => {
+        totalSize += f.size || 0;
+        const badge = getFileBadgeStyle(f.type, f.name);
+        const pct = f.progress || 100;
+
+        const li = document.createElement("li");
+        li.className = "p-3 rounded-2xl bg-[#090d14] border border-slate-800/90 flex items-center justify-between gap-3";
+        li.innerHTML = `
+          <div class="flex items-center gap-3 flex-1 min-w-0">
+            <div class="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${badge.colorClass}">
+              <i data-lucide="${badge.icon}" class="w-4 h-4"></i>
+            </div>
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs sm:text-sm font-semibold text-slate-100 truncate">${escapeHTML(f.name)}</p>
+                <span class="text-[11px] font-mono text-slate-400 shrink-0">${formatBytes(f.size)}</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-cyan-400 to-teal-300 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </div>
+          <button type="button" data-remove-idx="${idx}" title="Hapus file ini" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors shrink-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        `;
+        listEl.appendChild(li);
+      });
+
+      document.getElementById("uploaded-total-size").textContent = formatBytes(totalSize);
+
+      // Update Tautan & QR Code
+      const shareUrl = getShareLink(currentSession.id);
+      document.getElementById("share-url-input").value = shareUrl;
+
+      const qrCanvas = document.getElementById("qr-canvas");
+      if (window.QRious) {
+        new QRious({
+          element: qrCanvas,
+          value: shareUrl,
+          size: 92,
+          level: "M",
+          background: "#ffffff",
+          foreground: "#05070c"
+        });
+      }
+
+      startCountdownTimer(currentSession.created_at, currentSession.expires_at, "sender-countdown", "expiry-progress-bar", async () => {
+        await destroyWholeSession(true);
+      });
+
+      lucide.createIcons();
+    }
+
+    // --- 7. RENDER PRATINJAU PENERIMA & HALAMAN PENERIMA EKSTERNAL (?s=...) ---
+    function renderReceiverPreviewFromCurrentSession() {
+      const loadingEl = document.getElementById("rx-loading");
+      const emptyEl = document.getElementById("rx-empty-or-expired");
+      const activeEl = document.getElementById("rx-active-card");
+
+      loadingEl.classList.add("hidden");
+
+      if (!currentSession || !currentSession.files || currentSession.files.length === 0) {
+        activeEl.classList.add("hidden");
+        emptyEl.classList.remove("hidden");
+        document.getElementById("rx-empty-title").textContent = "Belum Ada File yang Dibagikan";
+        document.getElementById("rx-empty-desc").innerHTML =
+          "Unggah file di tab <strong>Pengirim</strong> terlebih dahulu untuk melihat pratinjau halaman unduhan penerima di sini.";
+        lucide.createIcons();
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+      activeEl.classList.remove("hidden");
+
+      const files = currentSession.files;
+      const totalBytes = files.reduce((sum, f) => sum + (f.size || 0), 0);
+
+      document.getElementById("rx-file-count").textContent = `${files.length} file`;
+      document.getElementById("rx-total-size").textContent = formatBytes(totalBytes);
+      document.getElementById("rx-session-id").textContent = currentSession.id;
+
+      const rxList = document.getElementById("receiver-file-list");
+      rxList.innerHTML = "";
+
+      files.forEach((f, idx) => {
+        const badge = getFileBadgeStyle(f.type, f.name);
+        const li = document.createElement("li");
+        li.className = "p-3.5 rounded-2xl bg-[#090d14] border border-slate-800 flex items-center justify-between gap-3";
+        li.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${badge.colorClass}">
+              <i data-lucide="${badge.icon}" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-bold text-white truncate">${escapeHTML(f.name)}</p>
+              <p class="text-[11px] font-mono text-slate-400">${formatBytes(f.size)}</p>
+            </div>
+          </div>
+          <button type="button" data-rx-download-idx="${idx}" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-teal-400 hover:from-cyan-300 hover:to-teal-300 text-slate-950 font-bold text-xs transition-all flex items-center gap-1.5 shrink-0 shadow-md shadow-cyan-500/15">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Unduh</span>
+          </button>
+        `;
+        rxList.appendChild(li);
+      });
+
+      startCountdownTimer(currentSession.created_at, currentSession.expires_at, "receiver-countdown", null, async () => {
+        await destroyWholeSession(true);
+        activeEl.classList.add("hidden");
+        emptyEl.classList.remove("hidden");
+        document.getElementById("rx-empty-title").textContent = "Sesi Kadaluarsa (1×24 Jam Berakhir)";
+        document.getElementById("rx-empty-desc").textContent =
+          "Batas waktu 24 jam telah habis sehingga seluruh file telah dihapus permanen.";
+        lucide.createIcons();
+      });
+
+      lucide.createIcons();
+    }
+
+    async function loadExternalReceiverSession(sessionId) {
+      isExternalReceiverMode = true;
+      document.getElementById("mode-tabs-container").classList.add("hidden");
+      document.getElementById("panel-sender").classList.add("hidden");
+      document.getElementById("panel-receiver").classList.remove("hidden");
+
+      const loadingEl = document.getElementById("rx-loading");
+      const emptyEl = document.getElementById("rx-empty-or-expired");
+      const activeEl = document.getElementById("rx-active-card");
+
+      loadingEl.classList.remove("hidden");
+      emptyEl.classList.add("hidden");
+      activeEl.classList.add("hidden");
+
+      let foundSession = null;
+
+      if (isCloudConnected && supabaseClient) {
+        const { data, error } = await supabaseClient
+          .from("sessions")
+          .select("*")
+          .eq("id", sessionId)
+          .single();
+        if (!error && data) {
+          foundSession = data;
+        }
+      } else {
+        foundSession = await getLocalSession(sessionId);
+      }
+
+      loadingEl.classList.add("hidden");
+
+      if (!foundSession) {
+        emptyEl.classList.remove("hidden");
+        document.getElementById("rx-empty-title").textContent = "Sesi Kadaluarsa / File Telah Dihapus Permanen";
+        document.getElementById("rx-empty-desc").textContent = isCloudConnected
+          ? "Tautan tidak ditemukan, sudah dihapus oleh pengirim, atau telah melewati batas 1×24 jam."
+          : "Sesi tidak ditemukan. Jika dikirim dari perangkat lain, pastikan Pengaturan Cloud (Supabase) sudah terhubung.";
+        lucide.createIcons();
+        return;
+      }
+
+      // Validasi 24 Jam
+      if (Date.now() >= new Date(foundSession.expires_at).getTime()) {
+        await deleteSessionBackend(foundSession);
+        emptyEl.classList.remove("hidden");
+        document.getElementById("rx-empty-title").textContent = "Sesi Kadaluarsa / File Telah Dihapus Permanen";
+        document.getElementById("rx-empty-desc").textContent =
+          "Batas waktu 1×24 jam telah berakhir sehingga file otomatis dimusnahkan.";
+        lucide.createIcons();
+        return;
+      }
+
+      currentSession = foundSession;
+      renderReceiverPreviewFromCurrentSession();
+    }
+
+    // --- 8. HAPUS PER FILE & HAPUS SELURUH SESI ---
+    async function removeSingleFile(index) {
+      if (!currentSession || !currentSession.files[index]) return;
+      const targetFile = currentSession.files[index];
+
+      if (isCloudConnected && supabaseClient && targetFile.path) {
+        await supabaseClient.storage.from(BUCKET_NAME).remove([targetFile.path]);
+      }
+
+      currentSession.files.splice(index, 1);
+
+      if (currentSession.files.length === 0) {
+        await destroyWholeSession(false);
+        return;
+      }
+
+      if (isCloudConnected && supabaseClient) {
+        const cleanFiles = currentSession.files.map(({ localBlob, progress, ...rest }) => rest);
+        await supabaseClient.from("sessions").update({ files: cleanFiles }).eq("id", currentSession.id);
+      } else {
+        await saveLocalSession(currentSession);
+      }
+
+      renderSenderUI();
+      showToast(`"${targetFile.name}" dihapus dari sesi.`);
+    }
+
+    async function deleteSessionBackend(sessionObj) {
+      if (!sessionObj) return;
+      if (isCloudConnected && supabaseClient) {
+        const paths = (sessionObj.files || []).map((f) => f.path).filter(Boolean);
+        if (paths.length > 0) {
+          await supabaseClient.storage.from(BUCKET_NAME).remove(paths);
+        }
+        await supabaseClient.from("sessions").delete().eq("id", sessionObj.id);
+      } else {
+        await deleteLocalSession(sessionObj.id);
+      }
+    }
+
+    async function destroyWholeSession(isAutoExpired = false) {
+      if (!currentSession) return;
+      await deleteSessionBackend(currentSession);
+      currentSession = null;
+      if (countdownInterval) clearInterval(countdownInterval);
+      renderSenderUI();
+      showToast(
+        isAutoExpired
+          ? "Batas waktu 1×24 jam habis. File otomatis dihapus!"
+          : "Semua file telah dihapus secara permanen!",
+        "danger"
+      );
+    }
+
+    // --- 9. UNDUH FILE ---
+    async function downloadSingleFile(fileObj) {
+      try {
+        if (fileObj.localBlob) {
+          const url = URL.createObjectURL(fileObj.localBlob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = fileObj.name;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          showToast(`Mengunduh "${fileObj.name}"...`);
+          return;
+        }
+
+        if (fileObj.url) {
+          showToast(`Menyiapkan unduhan "${fileObj.name}"...`);
+          const resp = await fetch(fileObj.url);
+          const blob = await resp.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = fileObj.name;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }
+      } catch {
+        if (fileObj.url) window.open(fileObj.url, "_blank");
+      }
+    }
+
+    // --- 10. HITUNG MUNDUR 1×24 JAM ---
+    function startCountdownTimer(createdAtIso, expiresAtIso, textElId, progressBarId, onExpire) {
+      if (countdownInterval) clearInterval(countdownInterval);
+      const startMs = new Date(createdAtIso).getTime();
+      const endMs = new Date(expiresAtIso).getTime();
+      const totalDuration = Math.max(endMs - startMs, EXPIRY_MS);
+
+      const textEl = document.getElementById(textElId);
+      const barEl = progressBarId ? document.getElementById(progressBarId) : null;
+
+      const update = () => {
+        const remaining = endMs - Date.now();
+        if (remaining <= 0) {
+          if (textEl) textEl.textContent = "00:00:00";
+          if (barEl) barEl.style.width = "0%";
+          clearInterval(countdownInterval);
+          if (onExpire) onExpire();
+          return;
+        }
+        if (textEl) textEl.textContent = formatCountdown(remaining);
+        if (barEl) {
+          const pct = Math.max(0, Math.min(100, (remaining / totalDuration) * 100));
+          barEl.style.width = `${pct}%`;
+        }
+      };
+
+      update();
+      countdownInterval = setInterval(update, 1000);
+    }
+
+    // --- 11. INISIALISASI EVENT LISTENERS ---
+    document.addEventListener("DOMContentLoaded", async () => {
+      lucide.createIcons();
+      initSupabase();
+      await initLocalDB();
+
+      // Cek parameter URL ?s={sessionId}
+      const params = new URLSearchParams(window.location.search);
+      const sessionIdParam = params.get("s");
+      if (sessionIdParam) {
+        await loadExternalReceiverSession(sessionIdParam.trim());
+      }
+
+      // Tab Switcher
+      document.getElementById("tab-sender-btn").addEventListener("click", () => switchModeTab("sender"));
+      document.getElementById("tab-receiver-btn").addEventListener("click", () => switchModeTab("receiver"));
+      document.getElementById("btn-back-to-sender").addEventListener("click", () => {
+        if (isExternalReceiverMode) {
+          window.location.href = window.location.pathname;
+        } else {
+          switchModeTab("sender");
+        }
+      });
+
+      // Input File & Drag-Drop (HP & Desktop)
+      const fileInput = document.getElementById("fileInput");
+      const dropzone = document.getElementById("dropzone");
+
+      fileInput.addEventListener("change", (e) => {
+        const picked = e.target.files ? Array.from(e.target.files) : [];
+        e.target.value = "";
+        if (picked.length > 0) {
+          handleSelectedFiles(picked);
+        }
+      });
+
+      ["dragenter", "dragover"].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.add("drag-active");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.remove("drag-active");
+        });
+      });
+
+      dropzone.addEventListener("drop", (e) => {
+        const dropped = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+        if (dropped.length > 0) {
+          handleSelectedFiles(dropped);
+        }
+      });
+
+      // Hapus 1 file dari daftar pengirim
+      document.getElementById("sender-file-list").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-remove-idx]");
+        if (!btn) return;
+        const idx = Number(btn.getAttribute("data-remove-idx"));
+        removeSingleFile(idx);
+      });
+
+      // Salin Tautan & Bagikan
+      document.getElementById("copy-link-btn").addEventListener("click", () => {
+        const input = document.getElementById("share-url-input");
+        input.select();
+        input.setSelectionRange(0, 99999);
+        try {
+          document.execCommand("copy");
+          showToast("Tautan berhasil disalin!");
+        } catch {
+          showToast("Gagal menyalin tautan.", "danger");
+        }
+      });
+
+      document.getElementById("btn-web-share").addEventListener("click", async () => {
+        if (!currentSession) return;
+        const url = getShareLink(currentSession.id);
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: "Firman Instant — Berbagi File 1×24 Jam",
+              text: `Unduh ${currentSession.files.length} file dari Firman Instant:`,
+              url
+            });
+          } catch {}
+        } else {
+          document.getElementById("copy-link-btn").click();
+        }
+      });
+
+      // Unduh File di Panel Penerima
+      document.getElementById("receiver-file-list").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-rx-download-idx]");
+        if (!btn || !currentSession) return;
+        const idx = Number(btn.getAttribute("data-rx-download-idx"));
+        if (currentSession.files[idx]) downloadSingleFile(currentSession.files[idx]);
+      });
+
+      document.getElementById("btn-rx-download-all").addEventListener("click", async () => {
+        if (!currentSession || !currentSession.files) return;
+        for (let i = 0; i < currentSession.files.length; i++) {
+          await downloadSingleFile(currentSession.files[i]);
+          await new Promise((r) => setTimeout(r, 400));
+        }
+      });
+
+      // Modal Pengaturan Cloud Supabase
+      const settingsModal = document.getElementById("settings-modal");
+      const openSettings = () => {
+        const { url, key } = getCredentials();
+        document.getElementById("input-sb-url").value = url;
+        document.getElementById("input-sb-key").value = key;
+        settingsModal.classList.remove("hidden");
+        settingsModal.classList.add("flex");
+      };
+      const closeSettings = () => {
+        settingsModal.classList.add("hidden");
+        settingsModal.classList.remove("flex");
+      };
+
+      document.getElementById("btn-open-settings").addEventListener("click", openSettings);
+      document.getElementById("close-settings-btn").addEventListener("click", closeSettings);
+
+      document.getElementById("supabase-settings-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const urlVal = document.getElementById("input-sb-url").value.trim();
+        const keyVal = document.getElementById("input-sb-key").value.trim();
+        localStorage.setItem("fi_supabase_url", urlVal);
+        localStorage.setItem("fi_supabase_key", keyVal);
+        const ok = initSupabase();
+        closeSettings();
+        showToast(
+          ok
+            ? "Terhubung ke Supabase Cloud! Siap transfer HP ↔ Komputer."
+            : "Kredensial dikosongkan. Berjalan dalam Mode Lokal.",
+          ok ? "success" : "warning"
+        );
+      });
+
+      document.getElementById("btn-reset-sb").addEventListener("click", () => {
+        localStorage.removeItem("fi_supabase_url");
+        localStorage.removeItem("fi_supabase_key");
+        document.getElementById("input-sb-url").value = "";
+        document.getElementById("input-sb-key").value = "";
+        initSupabase();
+        showToast("Pengaturan Cloud di-reset ke Mode Lokal.", "warning");
+      });
+
+      // Modal Panduan SQL
+      const guideModal = document.getElementById("guide-modal");
+      const openGuide = () => {
+        guideModal.classList.remove("hidden");
+        guideModal.classList.add("flex");
+      };
+      const closeGuide = () => {
+        guideModal.classList.add("hidden");
+        guideModal.classList.remove("flex");
+      };
+
+      document.getElementById("btn-open-guide").addEventListener("click", openGuide);
+      document.getElementById("close-guide-btn").addEventListener("click", closeGuide);
+      document.getElementById("btn-open-guide-from-settings").addEventListener("click", () => {
+        closeSettings();
+        openGuide();
+      });
+      document.getElementById("btn-guide-to-settings").addEventListener("click", () => {
+        closeGuide();
+        openSettings();
+      });
+
+      document.getElementById("btn-copy-sql").addEventListener("click", () => {
+        const sql = document.getElementById("supabase-sql-snippet").textContent;
+        const ta = document.createElement("textarea");
+        ta.value = sql;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Query SQL berhasil disalin!");
+      });
+
+      // Modal Konfirmasi Hapus Sekarang
+      const confirmModal = document.getElementById("confirm-modal");
+      document.getElementById("btn-destroy-now").addEventListener("click", () => {
+        confirmModal.classList.remove("hidden");
+        confirmModal.classList.add("flex");
+      });
+      document.getElementById("modal-cancel-btn").addEventListener("click", () => {
+        confirmModal.classList.add("hidden");
+        confirmModal.classList.remove("flex");
+      });
+      document.getElementById("modal-confirm-btn").addEventListener("click", async () => {
+        confirmModal.classList.add("hidden");
+        confirmModal.classList.remove("flex");
+        await destroyWholeSession(false);
+      });
+    });
+  </script>
+</body>
+</html>
+```
